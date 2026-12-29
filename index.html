@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>sealtap: the new name of nodkey</title>
-<meta name="description" content="nodkey gets the new name sealtap. What to do now, what will change, and what will stay.">
+<meta name="description" content="nodkey has the new name sealtap. How to move each machine, what changes, and what stays.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23d4152f'/%3E%3Cpath d='M9 16l5 5 9-11' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light;--bg:#ffffff;--ink:#111831;--soft:#4a5375;--line:#d5dbf0;--blue:#1746c7;--link:#1746c7;--code:#eef2ff;--red:#d4152f}
@@ -35,6 +35,10 @@ code{font:.92em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(-
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,64px)}
 .two ul{margin:0;padding:0;list-style:none}.two li{padding:12px 0;border-top:1px solid var(--line)}
 .tint{background:var(--code)}.tint code{background:var(--bg)}
+.move{list-style:none;counter-reset:m;margin:28px 0 0;padding:0}
+.move>li{counter-increment:m;position:relative;padding:0 0 30px 58px}.move>li:last-child{padding-bottom:0}
+.move>li::before{content:counter(m);position:absolute;left:0;top:-2px;width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--code);border-radius:10px;overflow-x:auto;max-width:100%}pre code{background:none;padding:0;overflow-wrap:normal;white-space:pre}
 .ask{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(24px,5vw,64px)}
 .ask p{color:var(--soft);margin:0}
 footer{background:#0b1a55;color:#dfe6ff;font-size:15px}footer a{color:#fff}
@@ -46,9 +50,9 @@ footer p{margin:0 0 8px}footer nav{display:flex;flex-wrap:wrap;gap:6px 26px;marg
 <body>
 <header class="band hero"><div class="in">
 <div>
-<h1>nodkey gets a new name: sealtap</h1>
+<h1>nodkey is now sealtap</h1>
 <p>It is the same program. An AI agent asks for a secret or an SSH login, you approve it on your phone, and the secret goes to one command, not into the agent's chat. The agent writes the command, so read it before you approve.</p>
-<p><strong>sealtap is not out yet. Your nodkey keeps working, and today you need to do nothing about the new name.</strong></p>
+<p><strong>sealtap 0.16.0 is out. Your nodkey keeps working, but only sealtap gets security fixes now. So move your machines soon.</strong></p>
 </div>
 <svg viewBox="0 0 430 400" role="img" aria-label="A phone shows a request from an agent. A red wax seal closes it.">
 <defs>
@@ -83,31 +87,48 @@ footer p{margin:0 0 8px}footer nav{display:flex;flex-wrap:wrap;gap:6px 26px;marg
 
 <main>
 <section class="band"><div class="in">
-<h2>One release changes the name, and nothing else</h2>
-<ol class="steps">
-<li class="now"><b>0.15.1</b><p>The last release with the name nodkey. When it is out, run <code>nodkey update --version 0.15.1</code> as root on each machine. On the broker, then run <code>systemctl restart nodkey</code>.</p></li>
-<li><b>0.16.0</b><p>The first release with the name sealtap. It has no other change. When it is out, this page shows each step of the move.</p></li>
-<li><b>0.18.0</b><p>The command <code>nodkey</code> and the old names of settings and folders will keep working at least until this release.</p></li>
+<h2>Move one machine at a time</h2>
+<p>Old and new versions work together, so the order is free. Begin with a machine where an agent works, and take the broker later. Use a root shell that does not go through the account of the agent.</p>
+<ol class="move">
+<li><h3>Install sealtap next to nodkey</h3>
+<p>On each machine, as root. The installer checks who built the release. It does not change, stop or restart nodkey.</p>
+<pre tabindex="0"><code>curl --proto '=https' --tlsv1.2 -fsSL -o /root/install.sh \
+  https://raw.githubusercontent.com/code6x/sealtap/main/install.sh
+less /root/install.sh
+sh /root/install.sh</code></pre></li>
+<li><h3>Look first</h3>
+<p>This changes nothing. It lists each step, and says how to fix what stands in the way.</p>
+<pre tabindex="0"><code>sealtap setup move --check</code></pre></li>
+<li><h3>Move a machine where an agent works</h3>
+<p>As root. After that, <code>nodkey</code> is a link to sealtap, so your scripts go on. Do you use the SSH agent of nodkey? Then <a href="https://github.com/code6x/sealtap/blob/main/docs/setup.md#an-agent-machine">restart it as the guide says</a>.</p>
+<pre tabindex="0"><code>sealtap setup move</code></pre></li>
+<li><h3>Move the broker</h3>
+<p>The broker must run nodkey 0.15.1 first. From 0.14 or older, this restart ends all your grants, and you approve them again:</p>
+<pre tabindex="0"><code>nodkey update --version 0.15.1
+systemctl restart nodkey</code></pre>
+<p>Then look again with <code>--check</code>, and move it. The broker is away for a few seconds, or longer when the audit log is big. If the move stops in the middle, run the same command again: it goes on.</p>
+<pre tabindex="0"><code>sealtap setup move --check
+sealtap setup move</code></pre></li>
 </ol>
 </div></section>
 
-<section class="band tint"><div class="in">
-<h2>nodkey cannot update itself to sealtap, and that is on purpose</h2>
-<div class="two"><p>An installed nodkey accepts only programs that were built in the GitHub repository <code>code6x/nodkey</code>. The repository will get the new name <code>code6x/sealtap</code>, so an old nodkey refuses its files. We do not weaken this check for the new name.</p>
-<div><p>So you will install sealtap once by hand. After that, updates work as before.</p>
-<p>After 0.16.0 is out, only sealtap gets security fixes. So plan the move soon after that release.</p></div></div>
+<section class="band tint"><div class="in two">
+<div><h2>Ansible or pullgate?</h2><p>Then do not run the steps for that machine by hand. The new role moves a machine with one setting, and the new recipe has one script for the broker.</p>
+<p><a href="https://github.com/code6x/sealtap/blob/main/contrib/ansible/README.md#from-the-role-of-nodkey">With the Ansible role</a><br><a href="https://github.com/code6x/sealtap/blob/main/docs/setup.md#a-broker-host-with-pullgate">A broker with pullgate</a></p></div>
+<div><h2>You can go back</h2><p>One command takes a machine back to nodkey: <code>sealtap setup move --back</code>. Read <a href="https://github.com/code6x/sealtap/blob/main/docs/setup.md#going-back">what it needs</a> first.</p></div>
 </div></section>
 
 <section class="band"><div class="in two">
-<div><h2>What will change</h2><ul>
+<div><h2>What changes</h2><ul>
 <li>The command is <code>sealtap</code>.</li>
-<li>On the broker, the folders, the service and its user get the new name. One command moves them, and it can also go back.</li>
-<li>The broker stops for a few seconds during the move. Short approvals end then.</li>
+<li>On the broker, the folders, the service and its user get the new name. One command moves them.</li>
+<li>Approvals for some minutes end when the broker moves.</li>
+<li>Lines of the program start with <code>sealtap:</code>, not <code>nodkey:</code>.</li>
 </ul></div>
-<div><h2>What will stay</h2><ul>
-<li>Your settings, keys, pairings and the audit log.</li>
+<div><h2>What stays</h2><ul>
+<li>Your settings, keys, pairings, standing grants and the audit log.</li>
 <li>Your secret stores and your Telegram bot.</li>
-<li>Old and new versions will work together, so you can move one machine after the other.</li>
+<li>The command <code>nodkey</code> and the old names of settings keep working, at least until the release 0.18.0.</li>
 </ul></div>
 </div></section>
 
@@ -115,15 +136,17 @@ footer p{margin:0 0 8px}footer nav{display:flex;flex-wrap:wrap;gap:6px 26px;marg
 <h2>Questions</h2>
 <div class="ask">
 <div><h3>Why a new name?</h3><p>Two other projects use the name nodkey for nearly the same job. That confuses people, and for a security tool this is a risk.</p></div>
-<div><h3>Are these the same people?</h3><p>Yes. The code, its history and the issues stay in the same GitHub repository. Only its name changes.</p></div>
-<div><h3>My nodkey says “GitHub answered with HTTP 301”</h3><p>This means that the repository already has its new name. nodkey still works, but it cannot see new releases any more. Follow the steps on this page.</p></div>
+<div><h3>Are these the same people?</h3><p>Yes. The code, its history and the issues stay in the same GitHub repository. Only its name changed.</p></div>
+<div><h3>My nodkey says “GitHub answered with HTTP 301”</h3><p>The repository has its new name. nodkey still works, but it cannot see new releases or security fixes any more. Follow the steps on this page.</p></div>
+<div><h3>Why can nodkey not update itself to sealtap?</h3><p>It accepts only programs that were built in the repository <code>code6x/nodkey</code>. We did not weaken this check for the new name. So you install sealtap once by hand, and after that <code>sealtap update</code> works.</p></div>
 <div><h3>Can I trust a download?</h3><p>Take it only from the GitHub repository linked below. The setup guide shows how to check who built a file.</p></div>
+<div><h3>I am new here. Where do I start?</h3><p>With the <a href="https://github.com/code6x/sealtap#quick-start">quick start</a>. You can try sealtap on one machine first.</p></div>
 </div>
 </div></section>
 </main>
 
 <footer class="band"><div class="in">
-<nav aria-label="Links"><a href="https://github.com/code6x/nodkey">Code on GitHub</a><a href="https://github.com/code6x/nodkey/blob/main/docs/setup.md">Setup guide</a><a href="https://github.com/code6x/nodkey/releases">Releases</a><a href="https://github.com/code6x/nodkey/blob/main/THREAT-MODEL.md">What it does not protect</a></nav>
+<nav aria-label="Links"><a href="https://github.com/code6x/sealtap">Code on GitHub</a><a href="https://github.com/code6x/sealtap/blob/main/docs/setup.md">Setup guide</a><a href="https://github.com/code6x/sealtap/releases">Releases</a><a href="https://github.com/code6x/sealtap/blob/main/THREAT-MODEL.md">What it does not protect</a></nav>
 <p>This project is work in progress. It had no outside security audit. Do not use it as the only thing that keeps a secret safe.</p>
 <p>This page sets no cookies and loads nothing from other sites.</p>
 </div></footer>

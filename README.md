@@ -1,8 +1,8 @@
 # sealtap.dev
 
 The web page [sealtap.dev](https://sealtap.dev). sealtap is the new name of
-[nodkey](https://github.com/code6x/nodkey). This repository holds only the
-page. The code is in the repository of nodkey.
+nodkey. This repository holds only the page. The code is in
+[code6x/sealtap](https://github.com/code6x/sealtap).
 
 - `index.html` - the first page. It is one file with no script, and it loads
   nothing from other sites.
